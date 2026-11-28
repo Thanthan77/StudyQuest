@@ -1,7 +1,7 @@
 import { supabase } from './supabaseClient.js';
 import { getTodayDate, getActiveUserId } from './utils.js';
 
-const FALLBACK_CATEGORIES = ['École', 'Personnel'];
+const DEFAULT_CATEGORIES = ['École', 'Personnel'];
 
 function formatCategoryLabel(category) {
     if (!category || category === 'school') return 'École';
@@ -11,7 +11,7 @@ function formatCategoryLabel(category) {
 
 function normalizeCategoriesList(rawCategories) {
     if (!Array.isArray(rawCategories) || rawCategories.length === 0) {
-        return [...FALLBACK_CATEGORIES];
+        return [...DEFAULT_CATEGORIES];
     }
 
     const uniqueList = [];
@@ -22,7 +22,7 @@ function normalizeCategoriesList(rawCategories) {
         }
     });
 
-    return uniqueList.length > 0 ? uniqueList : [...FALLBACK_CATEGORIES];
+    return uniqueList.length > 0 ? uniqueList : [...DEFAULT_CATEGORIES];
 }
 
 function showCategoryPopup(message, isError = false) {
@@ -67,37 +67,41 @@ function getCategoryBadgeInfo(category) {
 }
 
 export function initTasksModule(onDataChangeCallback) {
-    const modal = document.getElementById('task-modal');
-    const openModalBtn = document.querySelector('.add-task-btn');
-    const closeModalBtn = document.getElementById('close-modal-btn');
-    const cancelModalBtn = document.getElementById('cancel-modal-btn');
-    const addTaskForm = document.getElementById('add-task-form');
-    const tasksContainer = document.getElementById('tasks-container');
+    const dom = {
+        modal: document.getElementById('task-modal'),
+        openModalBtn: document.querySelector('.add-task-btn'),
+        closeModalBtn: document.getElementById('close-modal-btn'),
+        cancelModalBtn: document.getElementById('cancel-modal-btn'),
+        addTaskForm: document.getElementById('add-task-form'),
+        tasksContainer: document.getElementById('tasks-container'),
+        titleInput: document.getElementById('task-title-input'),
+        dateInput: document.getElementById('task-date-input'),
+        dateContainer: document.getElementById('date-container'),
+        recurrenceContainer: document.getElementById('recurrence-container'),
+        weeklyDaysContainer: document.getElementById('weekly-days-container'),
+        categorySelect: document.getElementById('task-category-select'),
+        categoriesTagsList: document.getElementById('categories-tags-list'),
+        newCategoryInput: document.getElementById('new-category-input'),
+        addCategoryBtn: document.getElementById('add-category-btn'),
+        toggleBtns: document.querySelectorAll('.toggle-btn'),
+        recBtns: document.querySelectorAll('.rec-btn'),
+        recDayCheckboxes: document.querySelectorAll('input[name="rec-day"]')
+    };
 
-    const modalTitle = modal ? modal.querySelector('h2') : null;
-    const submitBtn = addTaskForm ? addTaskForm.querySelector('.btn-primary') : null;
-    const titleInput = document.getElementById('task-title-input');
-    const dateInput = document.getElementById('task-date-input');
-    const dateContainer = document.getElementById('date-container');
-    const recurrenceContainer = document.getElementById('recurrence-container');
-    const weeklyDaysContainer = document.getElementById('weekly-days-container');
-
-    const categorySelect = document.getElementById('task-category-select');
-    const categoriesTagsList = document.getElementById('categories-tags-list');
-    const newCategoryInput = document.getElementById('new-category-input');
-    const addCategoryBtn = document.getElementById('add-category-btn');
+    dom.modalTitle = dom.modal ? dom.modal.querySelector('h2') : null;
+    dom.submitBtn = dom.addTaskForm ? dom.addTaskForm.querySelector('.btn-primary') : null;
 
     let editingTaskId = null;
     let selectedTaskType = 'dated';
     let selectedCategory = 'École';
-    let availableCategories = [...FALLBACK_CATEGORIES];
+    let availableCategories = [...DEFAULT_CATEGORIES];
     let isUpdating = false;
     let selectedRecurrenceType = 'daily'; // 'daily' ou 'weekly'
 
     function renderCategoriesTags() {
-        if (!categoriesTagsList) return;
+        if (!dom.categoriesTagsList) return;
 
-        categoriesTagsList.innerHTML = availableCategories
+        dom.categoriesTagsList.innerHTML = availableCategories
             .map(cat => `
                 <span class="category-pill">
                     <span>${cat}</span>
@@ -116,7 +120,7 @@ export function initTasksModule(onDataChangeCallback) {
     }
 
     function renderCategoryDropdown(activeCategory = null) {
-        if (!categorySelect) return;
+        if (!dom.categorySelect) return;
 
         const list = [...availableCategories];
         const normalizedActive = activeCategory ? formatCategoryLabel(activeCategory) : '';
@@ -128,20 +132,20 @@ export function initTasksModule(onDataChangeCallback) {
             list.push(normalizedActive);
         }
 
-        categorySelect.innerHTML = list
+        dom.categorySelect.innerHTML = list
             .map(cat => `<option value="${cat}">${cat}</option>`)
             .join('');
 
-        const matchedOption = Array.from(categorySelect.options).find(
+        const matchedOption = Array.from(dom.categorySelect.options).find(
             opt => opt.value.toLowerCase() === normalizedActive.toLowerCase()
         );
 
         if (matchedOption) {
-            categorySelect.value = matchedOption.value;
+            dom.categorySelect.value = matchedOption.value;
             selectedCategory = matchedOption.value;
         } else {
-            categorySelect.value = list[0] || '';
-            selectedCategory = categorySelect.value;
+            dom.categorySelect.value = list[0] || '';
+            selectedCategory = dom.categorySelect.value;
         }
 
         renderCategoriesTags();
@@ -150,7 +154,7 @@ export function initTasksModule(onDataChangeCallback) {
     async function loadUserCategories(preferredCategory = null) {
         const userId = getActiveUserId();
         if (!userId) {
-            availableCategories = [...FALLBACK_CATEGORIES];
+            availableCategories = [...DEFAULT_CATEGORIES];
             renderCategoryDropdown(preferredCategory || selectedCategory);
             return;
         }
@@ -167,7 +171,7 @@ export function initTasksModule(onDataChangeCallback) {
             availableCategories = normalizeCategoriesList(data?.custom_categories);
         } catch (err) {
             console.error("Erreur lors du chargement de custom_categories :", err.message);
-            availableCategories = [...FALLBACK_CATEGORIES];
+            availableCategories = [...DEFAULT_CATEGORIES];
         }
 
         renderCategoryDropdown(preferredCategory || selectedCategory);
@@ -175,23 +179,22 @@ export function initTasksModule(onDataChangeCallback) {
 
     loadUserCategories('École');
 
-    if (categorySelect) {
-        categorySelect.addEventListener('change', () => {
-            selectedCategory = categorySelect.value;
+    if (dom.categorySelect) {
+        dom.categorySelect.addEventListener('change', () => {
+            selectedCategory = dom.categorySelect.value;
         });
     }
 
     // Ajout d'une nouvelle catégorie dans profiles.custom_categories
-    if (addCategoryBtn) {
-        addCategoryBtn.addEventListener('click', async () => {
-            // On appelle le callback pour recharger les données avant d'ajouter la catégorie
+    if (dom.addCategoryBtn) {
+        dom.addCategoryBtn.addEventListener('click', async () => {
             if (typeof onDataChangeCallback === 'function') {
                 onDataChangeCallback();
             }
-            const rawName = newCategoryInput ? newCategoryInput.value.trim() : '';
+            const rawName = dom.newCategoryInput ? dom.newCategoryInput.value.trim() : '';
             if (!rawName) {
                 showCategoryPopup("Entre un nom de catégorie avant d'ajouter.", true);
-                if (newCategoryInput) newCategoryInput.focus();
+                if (dom.newCategoryInput) dom.newCategoryInput.focus();
                 return;
             }
 
@@ -211,7 +214,7 @@ export function initTasksModule(onDataChangeCallback) {
                     c => c.toLowerCase() === cleanName.toLowerCase()
                 );
                 renderCategoryDropdown(existingLabel);
-                if (newCategoryInput) newCategoryInput.value = '';
+                if (dom.newCategoryInput) dom.newCategoryInput.value = '';
                 showCategoryPopup(`La catégorie « ${existingLabel} » existe déjà.`);
                 return;
             }
@@ -228,7 +231,7 @@ export function initTasksModule(onDataChangeCallback) {
 
                 availableCategories = updatedCategories;
                 renderCategoryDropdown(cleanName);
-                if (newCategoryInput) newCategoryInput.value = '';
+                if (dom.newCategoryInput) dom.newCategoryInput.value = '';
                 showCategoryPopup(`La catégorie « ${cleanName} » a été ajoutée.`);
             } catch (err) {
                 console.error("Erreur lors de l'ajout de la catégorie :", err.message);
@@ -238,10 +241,9 @@ export function initTasksModule(onDataChangeCallback) {
     }
 
     // Suppression d'une catégorie via sa croix
-    if (categoriesTagsList) {
-        categoriesTagsList.addEventListener('click', async (e) => {
-            // On appelle le callback pour recharger les données avant de supprimer la catégorie
-            if (typeof onDataChangeCallback === 'function') { 
+    if (dom.categoriesTagsList) {
+        dom.categoriesTagsList.addEventListener('click', async (e) => {
+            if (typeof onDataChangeCallback === 'function') {
                 onDataChangeCallback();
             }
             const removeBtn = e.target.closest('.remove-category-btn');
@@ -289,28 +291,28 @@ export function initTasksModule(onDataChangeCallback) {
     }
 
     // Gestion de l'ouverture du modal pour ajouter une nouvelle tâche
-    if (openModalBtn) {
-        openModalBtn.addEventListener('click', async () => {
+    if (dom.openModalBtn) {
+        dom.openModalBtn.addEventListener('click', async () => {
             editingTaskId = null;
-            if (modalTitle) modalTitle.textContent = "Nouvelle tâche";
-            if (submitBtn) submitBtn.textContent = "Ajouter la tâche";
-            if (addTaskForm) addTaskForm.reset();
-            if (dateInput) dateInput.value = getTodayDate();
+            if (dom.modalTitle) dom.modalTitle.textContent = "Nouvelle tâche";
+            if (dom.submitBtn) dom.submitBtn.textContent = "Ajouter la tâche";
+            if (dom.addTaskForm) dom.addTaskForm.reset();
+            if (dom.dateInput) dom.dateInput.value = getTodayDate();
             await loadUserCategories('École');
             resetFormUI('dated', selectedCategory || 'École', 'daily', []);
-            if (modal) modal.style.display = 'flex';
+            if (dom.modal) dom.modal.style.display = 'flex';
         });
     }
 
     function closeModal() {
-        if (modal) {
-            modal.style.display = 'none';
-            if (addTaskForm) addTaskForm.reset();
+        if (dom.modal) {
+            dom.modal.style.display = 'none';
+            if (dom.addTaskForm) dom.addTaskForm.reset();
             editingTaskId = null;
         }
     }
-    if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
-    if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
+    if (dom.closeModalBtn) dom.closeModalBtn.addEventListener('click', closeModal);
+    if (dom.cancelModalBtn) dom.cancelModalBtn.addEventListener('click', closeModal);
 
     // Fonction pour réinitialiser ou charger l'UI de la modale
     function resetFormUI(type, category, recType = 'daily', recDays = []) {
@@ -318,7 +320,7 @@ export function initTasksModule(onDataChangeCallback) {
         selectedCategory = formatCategoryLabel(category || 'École');
         selectedRecurrenceType = recType;
 
-        document.querySelectorAll('.toggle-btn').forEach(b => {
+        dom.toggleBtns.forEach(b => {
             const when = b.getAttribute('data-when');
             let targetWhen = 'specific';
             if (type === 'flexible') targetWhen = 'flexible';
@@ -326,23 +328,23 @@ export function initTasksModule(onDataChangeCallback) {
             b.classList.toggle('active', when === targetWhen);
         });
 
-        if (dateContainer) {
-            dateContainer.style.display = (type === 'dated') ? 'block' : 'none';
+        if (dom.dateContainer) {
+            dom.dateContainer.style.display = (type === 'dated') ? 'block' : 'none';
         }
-        if (recurrenceContainer) {
-            recurrenceContainer.style.display = (type === 'recurring') ? 'block' : 'none';
+        if (dom.recurrenceContainer) {
+            dom.recurrenceContainer.style.display = (type === 'recurring') ? 'block' : 'none';
         }
 
-        document.querySelectorAll('.rec-btn').forEach(b => {
+        dom.recBtns.forEach(b => {
             const rec = b.getAttribute('data-rec');
             b.classList.toggle('active', rec === recType);
         });
 
-        if (weeklyDaysContainer) {
-            weeklyDaysContainer.style.display = (recType === 'weekly' && type === 'recurring') ? 'block' : 'none';
+        if (dom.weeklyDaysContainer) {
+            dom.weeklyDaysContainer.style.display = (recType === 'weekly' && type === 'recurring') ? 'block' : 'none';
         }
 
-        document.querySelectorAll('input[name="rec-day"]').forEach(cb => {
+        dom.recDayCheckboxes.forEach(cb => {
             cb.checked = recDays.includes(parseInt(cb.value));
         });
 
@@ -350,9 +352,9 @@ export function initTasksModule(onDataChangeCallback) {
     }
 
     // Gestion du clic sur les types principaux
-    document.querySelectorAll('.toggle-btn').forEach(btn => {
+    dom.toggleBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+            dom.toggleBtns.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             const when = btn.getAttribute('data-when');
 
@@ -360,30 +362,30 @@ export function initTasksModule(onDataChangeCallback) {
             else if (when === 'flexible') selectedTaskType = 'flexible';
             else if (when === 'recurring') selectedTaskType = 'recurring';
 
-            if (dateContainer) dateContainer.style.display = (selectedTaskType === 'dated') ? 'block' : 'none';
-            if (recurrenceContainer) recurrenceContainer.style.display = (selectedTaskType === 'recurring') ? 'block' : 'none';
-            if (weeklyDaysContainer) {
-                weeklyDaysContainer.style.display = (selectedRecurrenceType === 'weekly' && selectedTaskType === 'recurring') ? 'block' : 'none';
+            if (dom.dateContainer) dom.dateContainer.style.display = (selectedTaskType === 'dated') ? 'block' : 'none';
+            if (dom.recurrenceContainer) dom.recurrenceContainer.style.display = (selectedTaskType === 'recurring') ? 'block' : 'none';
+            if (dom.weeklyDaysContainer) {
+                dom.weeklyDaysContainer.style.display = (selectedRecurrenceType === 'weekly' && selectedTaskType === 'recurring') ? 'block' : 'none';
             }
         });
     });
 
     // Gestion du clic sur la sous-fréquence (daily / weekly)
-    document.querySelectorAll('.rec-btn').forEach(btn => {
+    dom.recBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.rec-btn').forEach(b => b.classList.remove('active'));
+            dom.recBtns.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             selectedRecurrenceType = btn.getAttribute('data-rec');
 
-            if (weeklyDaysContainer) {
-                weeklyDaysContainer.style.display = (selectedRecurrenceType === 'weekly') ? 'block' : 'none';
+            if (dom.weeklyDaysContainer) {
+                dom.weeklyDaysContainer.style.display = (selectedRecurrenceType === 'weekly') ? 'block' : 'none';
             }
         });
     });
 
     // Soumission du formulaire pour ajouter ou modifier une tâche
-    if (addTaskForm) {
-        addTaskForm.addEventListener('submit', async (e) => {
+    if (dom.addTaskForm) {
+        dom.addTaskForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
             const userId = getActiveUserId();
@@ -392,9 +394,9 @@ export function initTasksModule(onDataChangeCallback) {
                 return;
             }
 
-            const taskTitle = titleInput ? titleInput.value.trim() : '';
-            const dueDate = selectedTaskType === 'dated' && dateInput ? dateInput.value : null;
-            const chosenCategory = categorySelect ? categorySelect.value : selectedCategory;
+            const taskTitle = dom.titleInput ? dom.titleInput.value.trim() : '';
+            const dueDate = selectedTaskType === 'dated' && dom.dateInput ? dom.dateInput.value : null;
+            const chosenCategory = dom.categorySelect ? dom.categorySelect.value : selectedCategory;
 
             let recurrenceTypeVal = null;
             let recurrenceDaysVal = null;
@@ -461,8 +463,8 @@ export function initTasksModule(onDataChangeCallback) {
     }
 
     // Action sur les tâches (compléter, supprimer, modifier)
-    if (tasksContainer) {
-        tasksContainer.addEventListener('click', async (e) => {
+    if (dom.tasksContainer) {
+        dom.tasksContainer.addEventListener('click', async (e) => {
             const taskItem = e.target.closest('.task-item');
             if (!taskItem) return;
 
@@ -554,11 +556,11 @@ export function initTasksModule(onDataChangeCallback) {
                     if (!taskData) return;
 
                     editingTaskId = taskId;
-                    if (modalTitle) modalTitle.textContent = "Modifier la tâche";
-                    if (submitBtn) submitBtn.textContent = "Enregistrer les modifications";
+                    if (dom.modalTitle) dom.modalTitle.textContent = "Modifier la tâche";
+                    if (dom.submitBtn) dom.submitBtn.textContent = "Enregistrer les modifications";
 
-                    if (titleInput) titleInput.value = taskData.title || '';
-                    if (dateInput) dateInput.value = taskData.due_date || '';
+                    if (dom.titleInput) dom.titleInput.value = taskData.title || '';
+                    if (dom.dateInput) dom.dateInput.value = taskData.due_date || '';
 
                     await loadUserCategories(taskData.category || 'École');
 
@@ -569,7 +571,7 @@ export function initTasksModule(onDataChangeCallback) {
                         taskData.recurrence_days || []
                     );
 
-                    if (modal) modal.style.display = 'flex';
+                    if (dom.modal) dom.modal.style.display = 'flex';
                 } catch (err) {
                     console.error("Erreur lors de la modification :", err.message);
                 }

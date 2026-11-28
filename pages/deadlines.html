@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyQuest - Échéances</title>
+    <link rel="stylesheet" href="../css/general.css">
+    <link rel="stylesheet" href="../css/components/deadlines.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="app-body page-echeances">
+
+    <!-- Barre latérale -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="sidebar-logo">StudyQuest</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="accueil.html" class="nav-item"><i class="fa-solid fa-house"></i> Accueil</a>
+            <a href="groups.html" class="nav-item"><i class="fa-solid fa-user-group"></i> Mes groupes</a>
+            <a href="statistiques.html" class="nav-item"><i class="fa-solid fa-chart-line"></i> Statistiques</a>
+            <a href="deadlines.html" class="nav-item active"><i class="fa-regular fa-calendar-check"></i> Échéances</a>
+            <a href="goals.html" class="nav-item "><i class="fa-solid fa-bullseye"></i> Objectifs</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button id="logout-btn" class="logout-btn">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Déconnexion
+            </button>
+        </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main class="main-content echeances-main">
+        <header class="page-header">
+            <div class="page-header-text">
+                <h1>Échéances</h1>
+                <p class="page-subtitle">Garde en vue tes échéances et repères clés, avec leur objectif associé.</p>
+            </div>
+            <button type="button" id="open-deadline-modal-btn" class="btn-create">
+                <i class="fa-solid fa-plus"></i> Nouvelle date
+            </button>
+        </header>
+
+        <!-- Filtres à deux niveaux -->
+        <section class="filters-bar" aria-label="Filtres des échéances">
+            <div class="timeline-tabs" id="timeline-tabs">
+                <button type="button" class="timeline-tab active" data-timeline="upcoming">
+                    À venir <span class="tab-count" id="count-upcoming">6</span>
+                </button>
+                <button type="button" class="timeline-tab" data-timeline="completed">
+                    Complétées <span class="tab-count" id="count-completed">0</span>
+                </button>
+            </div>
+
+            <div class="category-pills" id="category-filter-bar">
+                <button type="button" class="category-pill active" data-category="all">Toutes</button>
+                <button type="button" class="category-pill" data-category="École">École</button>
+                <button type="button" class="category-pill" data-category="Personnel">Personnel</button>
+            </div>
+        </section>
+
+        <!-- Liste scrollable des échéances -->
+        <section class="deadlines-scroll-area" id="deadlines-list" aria-label="Liste des échéances">
+            <!-- Exemple visuel de carte (à remplacer par l'injection JS depuis Supabase) -->
+            <article class="deadline-card" data-id="demo-1">
+                <div class="date-box">
+                    <span class="date-day">26</span>
+                    <span class="date-month">NOV</span>
+                </div>
+
+                <div class="deadline-body">
+                    <div class="deadline-title-row">
+                        <h2 class="deadline-title">Inscription à la course de 10 km</h2>
+                        <span class="relative-badge is-today">Aujourd'hui</span>
+                    </div>
+
+                    <div class="deadline-meta">
+                        <span class="full-date">Jeudi 26 novembre 2026</span>
+                        <span class="meta-badge badge-personal">
+                            <i class="fa-solid fa-user"></i> Personnel
+                        </span>
+                        <span class="meta-badge badge-goal">
+                            <i class="fa-regular fa-compass"></i> Courir mon premier 10 km
+                        </span>
+                    </div>
+
+                    <p class="deadline-desc">Les places partent vite</p>
+                </div>
+
+                <div class="deadline-actions">
+                    <label class="treated-control">
+                        <input type="checkbox" class="treated-checkbox">
+                        <span>Traitée</span>
+                    </label>
+                    <button type="button" class="icon-action-btn edit-deadline-btn" title="Modifier" aria-label="Modifier">
+                        <i class="fa-solid fa-pencil"></i>
+                    </button>
+                    <button type="button" class="icon-action-btn delete-deadline-btn" title="Supprimer" aria-label="Supprimer">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <!-- Modale Nouvelle / Modifier une échéance -->
+    <div id="deadline-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="deadline-modal-title">Nouvelle échéance</h2>
+                <button type="button" id="close-deadline-modal-btn" class="close-btn" aria-label="Fermer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="deadline-form">
+                <input type="hidden" id="deadline-id-input">
+
+                <div class="form-group">
+                    <label for="deadline-title-input">Titre</label>
+                    <input type="text" id="deadline-title-input" placeholder="Ex. : Examen final de Java" required autocomplete="off">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label for="deadline-date-input">Date</label>
+                        <input type="date" id="deadline-date-input" required>
+                    </div>
+                    <div class="form-group half">
+                        <label for="deadline-category-select">Catégorie</label>
+                        <select id="deadline-category-select" class="native-select"></select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="deadline-goal-select">Objectif lié (optionnel)</label>
+                    <select id="deadline-goal-select" class="native-select">
+                        <option value="">Aucun objectif lié</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="deadline-desc-input">Note / Description</label>
+                    <input type="text" id="deadline-desc-input" placeholder="Ex. : À déposer sur Moodle avant 23 h 59" autocomplete="off">
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary" id="save-deadline-btn">Enregistrer</button>
+                    <button type="button" id="cancel-deadline-modal-btn" class="btn-secondary">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="../js/auth.js"></script>
+    <script type="module" src="../js/deadlines.js"></script>
+</body>
+</html>

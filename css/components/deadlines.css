@@ -1,0 +1,399 @@
+/* Layout principal sans scroll global de page */
+body.page-echeances {
+    height: 100vh;
+    overflow: hidden;
+}
+
+.echeances-main {
+    margin-left: 240px;
+    flex: 1;
+    height: 100vh;
+    padding: 32px 40px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: #121214;
+}
+
+/* En-tête */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 24px;
+    flex-shrink: 0;
+}
+
+.page-header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    margin-bottom: 6px;
+}
+
+.page-subtitle {
+    font-size: 0.95rem;
+    color: #9ca3af;
+}
+
+.btn-create {
+    background-color: #6366f1;
+    color: #ffffff;
+    border: none;
+    padding: 11px 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    flex-shrink: 0;
+}
+
+.btn-create:hover {
+    background-color: #4f46e5;
+}
+
+/* Barre de filtres à deux niveaux */
+.filters-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 22px;
+    flex-shrink: 0;
+}
+
+.timeline-tabs {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 1px solid #27272a;
+}
+
+.timeline-tab {
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 10px 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s;
+}
+
+.timeline-tab:hover,
+.timeline-tab.active {
+    color: #ffffff;
+}
+
+.timeline-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background-color: #6366f1;
+}
+
+.tab-count {
+    background-color: #27272a;
+    color: #d4d4d8;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 7px;
+}
+
+.timeline-tab.active .tab-count {
+    background-color: #2e2f5e;
+    color: #a5b4fc;
+}
+
+.category-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    background-color: #18181b;
+    border: 1px solid #27272a;
+    align-self: flex-start;
+}
+
+.category-pill {
+    background-color: transparent;
+    border: none;
+    color: #a1a1aa;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.category-pill:hover {
+    color: #ffffff;
+}
+
+.category-pill.active {
+    background-color: #6366f1;
+    color: #ffffff;
+}
+
+#category-filter-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    background-color: #18181b;
+    border: 1px solid #27272a;
+    align-self: flex-start;
+}
+
+#category-filter-bar .filter-chip {
+    background-color: transparent;
+    border: none;
+    color: #a1a1aa;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+#category-filter-bar .filter-chip:hover {
+    color: #ffffff;
+}
+
+#category-filter-bar .filter-chip.active {
+    background-color: #6366f1;
+    color: #ffffff;
+}
+
+/* Zone défilable indépendante */
+.deadlines-scroll-area {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 4px;
+}
+
+/* Carte d'échéance */
+.deadline-card {
+    background-color: #18181b;
+    border: 1px solid #27272a;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    transition: border-color 0.2s, opacity 0.2s;
+}
+
+.deadline-card:hover {
+    border-color: #3f3f46;
+}
+
+.deadline-card.is-done {
+    opacity: 0.65;
+}
+
+/* Bloc date à gauche */
+.date-box {
+    width: 58px;
+    min-width: 58px;
+    padding: 8px 6px;
+    background-color: #121214;
+    border: 1px solid #2d2d34;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.date-day {
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #ffffff;
+}
+
+.date-month {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #a1a1aa;
+    text-transform: uppercase;
+}
+
+/* Corps de la carte */
+.deadline-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.deadline-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.deadline-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.relative-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    background-color: #27272a;
+    color: #a5b4fc;
+}
+
+.relative-badge.is-today {
+    background-color: #3b2609;
+    color: #fbbf24;
+    border: 1px solid #78490b;
+}
+
+.relative-badge.is-tomorrow {
+    background-color: #252654;
+    color: #a5b4fc;
+    border: 1px solid #3f4296;
+}
+
+.deadline-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: #9ca3af;
+}
+
+.meta-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background-color: #222227;
+    border: 1px solid #2e2e36;
+    color: #d4d4d8;
+}
+
+.badge-school {
+    background-color: #17253b;
+    border-color: #25426e;
+    color: #93c5fd;
+}
+
+.badge-personal {
+    background-color: #132b22;
+    border-color: #1f4d3c;
+    color: #6ee7b7;
+}
+
+.deadline-desc {
+    font-size: 0.85rem;
+    color: #a1a1aa;
+}
+
+/* Actions à droite */
+.deadline-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+.treated-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #d4d4d8;
+    cursor: pointer;
+    user-select: none;
+}
+
+.treated-checkbox {
+    width: 16px;
+    height: 16px;
+    accent-color: #6366f1;
+    cursor: pointer;
+}
+
+.icon-action-btn {
+    background: transparent;
+    border: none;
+    color: #71717a;
+    font-size: 0.9rem;
+    padding: 6px;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.icon-action-btn:hover {
+    color: #ffffff;
+}
+
+.delete-deadline-btn:hover {
+    color: #f87171;
+}
+
+/* Select dans les modales */
+.native-select {
+    width: 100%;
+    background-color: #09090b;
+    border: 1px solid #27272a;
+    padding: 10px 12px;
+    color: #ffffff;
+    font-size: 0.92rem;
+    outline: none;
+}
+
+.native-select:focus {
+    border-color: #6366f1;
+}
+
+@media (max-width: 768px) {
+    body.page-echeances {
+        height: auto;
+        overflow: auto;
+    }
+
+    .echeances-main {
+        margin-left: 0;
+        height: auto;
+        overflow: visible;
+        padding: 20px 16px;
+    }
+
+    .deadline-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .deadline-actions {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 8px;
+        border-top: 1px solid #27272a;
+    }
+}

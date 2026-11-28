@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyQuest - Objectifs</title>
+    <link rel="stylesheet" href="../css/general.css">
+    <link rel="stylesheet" href="../css/components/goals.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="app-body page-objectifs">
+
+    <!-- Barre latérale -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="sidebar-logo">StudyQuest</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="accueil.html" class="nav-item"><i class="fa-solid fa-house"></i> Accueil</a>
+            <a href="groups.html" class="nav-item"><i class="fa-solid fa-user-group"></i> Mes groupes</a>
+            <a href="statistiques.html" class="nav-item"><i class="fa-solid fa-chart-line"></i> Statistiques</a>
+            <a href="deadlines.html" class="nav-item"><i class="fa-regular fa-calendar-check"></i> Échéances</a>
+            <a href="goals.html" class="nav-item active"><i class="fa-solid fa-bullseye"></i> Objectifs</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button id="logout-btn" class="logout-btn">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Déconnexion
+            </button>
+        </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main class="main-content objectifs-main">
+        <header class="page-header">
+            <div class="page-header-text">
+                <h1>Objectifs</h1>
+                <p class="page-subtitle">Découpe tes projets en phases, cadre-les, et vois ta feuille de route avancer étape par étape.</p>
+            </div>
+            <button type="button" id="open-goal-modal-btn" class="btn-create">
+                <i class="fa-solid fa-plus"></i> Nouvel objectif
+            </button>
+        </header>
+
+        <!-- Layout 2 colonnes : liste à gauche + détail à droite -->
+        <div class="goals-split-layout">
+            <!-- Colonne gauche -->
+            <aside class="goals-sidebar-column">
+                <div class="status-tabs" id="goal-status-tabs">
+                    <button type="button" class="status-tab active" data-status="in_progress">
+                        En cours <span class="tab-count" id="count-in-progress">0</span>
+                    </button>
+                    <button type="button" class="status-tab" data-status="completed">
+                        Terminés <span class="tab-count" id="count-completed">0</span>
+                    </button>
+                </div>
+
+                <div class="goals-list-scroll" id="goals-list"></div>
+            </aside>
+
+            <!-- Colonne droite : fiche détail de l'objectif actif -->
+            <section class="goal-detail-column" id="goal-detail-panel" aria-label="Détail de l'objectif">
+                <div class="goal-hero-card">
+                    <div class="goal-hero-top">
+                        <div>
+                            <h2 class="goal-detail-title" id="detail-goal-title"></h2>
+                            <div class="goal-detail-meta">
+                                <span class="goal-card-badge" id="detail-goal-category"></span>
+                                <span class="phase-status-pill" id="detail-goal-status-badge">En cours</span>
+                                <span class="target-date-label" id="detail-goal-date"></span>
+                            </div>
+                        </div>
+
+                        <div class="detail-top-actions">
+                            <button type="button" class="icon-action-btn" id="toggle-complete-goal-btn" title="Marquer comme terminé" aria-label="Marquer comme terminé">
+                                <i class="fa-solid fa-check"></i> <span>Terminer</span>
+                            </button>
+                            <button type="button" class="icon-action-btn" id="edit-goal-btn" title="Modifier l'objectif" aria-label="Modifier l'objectif">
+                                <i class="fa-solid fa-pencil"></i>
+                            </button>
+                            <button type="button" class="icon-action-btn" id="delete-goal-btn" title="Supprimer l'objectif" aria-label="Supprimer l'objectif">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="goal-detail-description" id="detail-goal-description"></p>
+
+                    <div class="goal-tags-row" id="detail-goal-tags"></div>
+
+                    <div class="goal-overall-progress">
+                        <div class="overall-progress-header">
+                            <span class="overall-percent" id="detail-goal-percent">0%</span>
+                            <span class="overall-steps-count" id="detail-goal-steps-count">0 / 0 étapes</span>
+                        </div>
+                        <div class="main-progress-track">
+                            <div class="main-progress-fill" id="detail-goal-progress-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="page-subtitle" id="goals-feedback-banner" style="display: none; color: #f87171; font-size: 0.85rem;"></p>
+
+                <!-- Liste des phases et étapes -->
+                <div class="phases-container" id="phases-container"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modale Nouvel / Modifier objectif -->
+    <div id="goal-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="goal-modal-title">Nouvel objectif</h2>
+                <button type="button" id="close-goal-modal-btn" class="close-btn" aria-label="Fermer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="goal-form">
+                <input type="hidden" id="goal-id-input">
+
+                <div class="form-group">
+                    <label for="goal-title-input">Titre de l'objectif</label>
+                    <input type="text" id="goal-title-input" placeholder="Ex. : Préparer l'examen final" required autocomplete="off">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label for="goal-category-select">Catégorie</label>
+                        <select id="goal-category-select" class="native-select"></select>
+                    </div>
+                    <div class="form-group half">
+                        <label for="goal-target-date-input">Date cible (optionnel)</label>
+                        <input type="date" id="goal-target-date-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="goal-description-input">Description / Vision</label>
+                    <input type="text" id="goal-description-input" placeholder="Décris brièvement l'objectif et le résultat visé" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="goal-tags-input">Tags (séparés par des virgules, optionnel)</label>
+                    <input type="text" id="goal-tags-input" placeholder="Ex. : Révision, Exercices, Résumé" autocomplete="off">
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary" id="save-goal-btn">Enregistrer</button>
+                    <button type="button" id="cancel-goal-modal-btn" class="btn-secondary">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="../js/auth.js"></script>
+    <script type="module" src="../js/goals.js"></script>
+</body>
+</html>

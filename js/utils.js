@@ -120,3 +120,75 @@ export function getActiveUserId() {
         return null;
     }
 }
+
+// ============================================================================
+// Utils pour la gestion des objectifs, phases et étapes
+// ============================================================================
+
+export const LOCAL_PHASES_STORAGE_KEY = 'studyquest_goal_phases_v1';
+export const LOCAL_TAGS_STORAGE_KEY = 'studyquest_goal_tags_v1';
+
+export function generateId(prefix = 'id') {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return `${prefix}_${crypto.randomUUID()}`;
+    }
+    return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+export function escapeHtml(text = '') {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Nettoie un éventuel préfixe redondant (ex. "Phase 1 - ") saisi par l'utilisateur
+export function normalizePhaseTitle(rawTitle) {
+    return String(rawTitle || '')
+        .trim()
+        .replace(/^phase\s*\d+\s*[-:—–.]?\s*/i, '')
+        .trim();
+}
+
+export function loadLocalTagsMap() {
+    try {
+        const raw = localStorage.getItem(LOCAL_TAGS_STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+        return {};
+    }
+}
+
+export function saveLocalTagsMap(tagsByGoalId) {
+    try {
+        localStorage.setItem(LOCAL_TAGS_STORAGE_KEY, JSON.stringify(tagsByGoalId || {}));
+    } catch (err) {
+        console.error('Sauvegarde locale des tags impossible :', err);
+    }
+}
+
+export function getLocalPhasesBundle() {
+    try {
+        const raw = localStorage.getItem(LOCAL_PHASES_STORAGE_KEY);
+        if (!raw) return { phases: [], steps: [] };
+        const parsed = JSON.parse(raw);
+        return {
+            phases: Array.isArray(parsed?.phases) ? parsed.phases : [],
+            steps: Array.isArray(parsed?.steps) ? parsed.steps : []
+        };
+    } catch {
+        return { phases: [], steps: [] };
+    }
+}
+
+export function saveLocalPhasesBundle(phases = [], steps = []) {
+    try {
+        localStorage.setItem(
+            LOCAL_PHASES_STORAGE_KEY,
+            JSON.stringify({ phases, steps })
+        );
+    } catch (err) {
+        console.error('Sauvegarde locale des phases impossible :', err);
+    }
+}
