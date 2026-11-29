@@ -23,29 +23,15 @@
             <a href="accueil.html" class="nav-item active"><i class="fa-solid fa-house"></i> Accueil</a>
             <a href="groups.html" class="nav-item"><i class="fa-solid fa-user-group"></i> Mes groupes</a>
             <a href="statistiques.html" class="nav-item"><i class="fa-solid fa-chart-line"></i> Statistiques</a>
-            <a href="deadlines.html" class="nav-item "><i class="fa-regular fa-calendar-check"></i> Échéances</a>
+            <a href="deadlines.html" class="nav-item"><i class="fa-regular fa-calendar-check"></i> Échéances</a>
             <a href="goals.html" class="nav-item"><i class="fa-solid fa-bullseye"></i> Objectifs</a>
         </nav>
-       <div class="sidebar-footer">
-            <div id="google_translate_element" class="sr-only-translate"></div>
+        <div class="sidebar-footer">
 
-            <div class="lang-picker-wrapper">
-                <button type="button" id="lang-picker-btn" class="lang-picker-btn" aria-expanded="false">
-                    <i class="fa-solid fa-globe"></i>
-                    <span id="lang-current-label">Anglais</span>
-                </button>
-            </div>
-
-            <div id="lang-popover" class="lang-popover" role="menu">
-                <button type="button" class="lang-option" data-lang="fr">Français</button>
-                <button type="button" class="lang-option" data-lang="en">Anglais</button>
-            </div>
+            <button type="button" id="logout-btn" class="logout-btn">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Déconnexion
+            </button>
         </div>
-
-        <button id="logout-btn" class="logout-btn">
-            <i class="fa-solid fa-arrow-right-from-bracket"></i> Déconnexion
-        </button>
-
     </aside>
 
     <!-- Contenu principal (Grille Bento) -->
@@ -87,12 +73,12 @@
                 <!-- Section Tâches -->
                 <div class="tasks-section">
                     <div class="tasks-tabs">
-                        <button class="tab-btn active">Aujourd'hui <span></span></button>
-                        <button class="tab-btn">En retard <span></span></button>
-                        <button class="tab-btn">À venir <span></span></button>
-                        <button class="tab-btn">Flexibles <span></span></button>
-                        <button class="tab-btn">Complétées <span></span></button>
-                        <button class="add-task-btn"><i class="fa-solid fa-plus"></i> Ajouter</button>
+                        <button type="button" class="tab-btn active">Aujourd'hui <span></span></button>
+                        <button type="button" class="tab-btn">En retard <span></span></button>
+                        <button type="button" class="tab-btn">À venir <span></span></button>
+                        <button type="button" class="tab-btn">Flexibles <span></span></button>
+                        <button type="button" class="tab-btn">Complétées <span></span></button>
+                        <button type="button" class="add-task-btn"><i class="fa-solid fa-plus"></i> Ajouter</button>
                     </div>
 
                     <!-- Barre de filtres par catégorie  -->
@@ -155,12 +141,12 @@
         </div>
     </main>
 
-     <!-- Modal d'ajout de tâche -->
-<div id="task-modal" class="modal-overlay">
+    <!-- Modal d'ajout de tâche -->
+    <div id="task-modal" class="modal-overlay">
         <div class="modal-content">
             <div class="modal-header">
                 <h2>Nouvelle tâche</h2>
-                <button id="close-modal-btn" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" id="close-modal-btn" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
             </div>
             
             <form id="add-task-form">
@@ -270,8 +256,6 @@
         </div>
     </div>
 
-    <script src="../js/translate.js"></script>
-    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
     <!-- Module JS d'authentification et de gestion de session -->
     <script type="module" src="../js/auth.js"></script>
     <!-- Module JS de la page d'accueil -->
