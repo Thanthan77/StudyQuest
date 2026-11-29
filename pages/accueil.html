@@ -26,12 +26,26 @@
             <a href="deadlines.html" class="nav-item "><i class="fa-regular fa-calendar-check"></i> Échéances</a>
             <a href="goals.html" class="nav-item"><i class="fa-solid fa-bullseye"></i> Objectifs</a>
         </nav>
-        <div class="sidebar-footer">
-            <div id="google_translate_element" class="translate-widget-box"></div>
-            <button id="logout-btn" class="logout-btn">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i> Déconnexion
-            </button>
+       <div class="sidebar-footer">
+            <div id="google_translate_element" class="sr-only-translate"></div>
+
+            <div class="lang-picker-wrapper">
+                <button type="button" id="lang-picker-btn" class="lang-picker-btn" aria-expanded="false">
+                    <i class="fa-solid fa-globe"></i>
+                    <span id="lang-current-label">Anglais</span>
+                </button>
+            </div>
+
+            <div id="lang-popover" class="lang-popover" role="menu">
+                <button type="button" class="lang-option" data-lang="fr">Français</button>
+                <button type="button" class="lang-option" data-lang="en">Anglais</button>
+            </div>
         </div>
+
+        <button id="logout-btn" class="logout-btn">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Déconnexion
+        </button>
+
     </aside>
 
     <!-- Contenu principal (Grille Bento) -->
@@ -256,7 +270,7 @@
         </div>
     </div>
 
-    <script type="module" src="../js/translate.js"></script>
+    <script src="../js/translate.js"></script>
     <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
     <!-- Module JS d'authentification et de gestion de session -->
     <script type="module" src="../js/auth.js"></script>
