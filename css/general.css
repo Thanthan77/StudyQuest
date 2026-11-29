@@ -227,3 +227,34 @@ body.app-body {
 .btn-secondary:hover {
     background-color: #27272a;
 }
+
+.goog-te-banner-frame.skiptranslate,
+.skiptranslate > iframe {
+    display: none !important;
+}
+
+body {
+    top: 0 !important;
+}
+
+.translate-widget-box {
+    margin-bottom: 10px;
+}
+
+.goog-te-gadget-simple {
+    background-color: #18181b !important;
+    border: 1px solid #27272a !important;
+    border-radius: 8px !important;
+    padding: 6px 10px !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 0.85rem !important;
+}
+
+.goog-te-gadget-simple a {
+    color: #e4e4e7 !important;
+    text-decoration: none !important;
+}
+
+.goog-te-gadget-simple img {
+    display: none !important;
+}
