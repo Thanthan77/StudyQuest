@@ -358,9 +358,21 @@ export function initTasksModule(onDataChangeCallback) {
             btn.classList.add('active');
             const when = btn.getAttribute('data-when');
 
-            if (when === 'specific') selectedTaskType = 'dated';
-            else if (when === 'flexible') selectedTaskType = 'flexible';
-            else if (when === 'recurring') selectedTaskType = 'recurring';
+            if (when === 'specific') {
+                selectedTaskType = 'dated';
+                if(dom.dateInput && !dom.dateInput.value) {
+                    dom.dateInput.value = getTodayDate();
+                }
+            } 
+            else if (when === 'flexible'){
+                selectedTaskType = 'flexible';
+            } 
+            else if (when === 'recurring') {
+                selectedTaskType = 'recurring';
+                if (!editingTaskId && dom.dateInput) {
+                    dom.dateInput.value = getTodayDate();
+                }
+            }
 
             if (dom.dateContainer) dom.dateContainer.style.display = (selectedTaskType === 'dated') ? 'block' : 'none';
             if (dom.recurrenceContainer) dom.recurrenceContainer.style.display = (selectedTaskType === 'recurring') ? 'block' : 'none';
