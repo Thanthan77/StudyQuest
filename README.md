@@ -2,7 +2,7 @@
 
 StudyQuest est une application web gamifiée de gestion de tâches quotidiennes, de séries (*streaks*) et de groupes d'étude avec classement en direct. Elle réunit le suivi des objectifs du quotidien, la protection des séries par gels (*streak freeze*), un système de badges évolutif et des groupes collaboratifs pour maintenir la régularité. Le projet combine un frontend modulaire en **HTML/CSS/JavaScript**, une base de données relationnelle **Supabase (PostgreSQL)** et un déploiement continu sur **GitHub Pages**.
 
-## Aperçu du projet
+## Aperçu du projet 
 
 StudyQuest est une application web dynamique structurée en **HTML, CSS et JavaScript (ES Modules)** qui s'appuie sur **Supabase** pour la persistance des données utilisateurs, des tâches, des badges et des groupes.
 
